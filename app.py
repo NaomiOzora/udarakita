@@ -5,7 +5,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 # ==============================================================================
-# 1. KONFIGURASI HALAMAN (SINGLE-PAGE, NO EMOJI, NO ICON, SPACIOUS LAYOUT)
+# 1. KONFIGURASI HALAMAN (SINGLE-PAGE, CLEAN SPACIOUS LAYOUT)
 # ==============================================================================
 st.set_page_config(
     page_title="Udara Kita — Analisis Risiko PM2.5 Indonesia",
@@ -24,7 +24,7 @@ CANVAS_BG     = "#F4F7F5"   # Clean Light Sage Canvas
 BORDER_COL    = "#D6E2DC"
 
 ISLAND_COLORS = {
-    "Java": "#B91C1C",                  # Volcanic Crimson (Risiko Tertinggi)
+    "Jawa": "#B91C1C",                  # Volcanic Crimson (Risiko Tertinggi)
     "Sumatra": "#D97706",               # Earth Amber
     "Kalimantan": "#0F766E",            # Deep Peat Teal
     "Sulawesi": "#1D4ED8",              # Deep Ocean Blue
@@ -61,6 +61,40 @@ MONTH_SHORT = {
     7: "Jul", 8: "Agu", 9: "Sep", 10: "Okt", 11: "Nov", 12: "Des"
 }
 
+# Ikon SVG Open-Source Style: Polusi Udara Perkotaan (City Skyline + Haze + PM2.5)
+CITY_POLLUTION_SVG = """
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Polusi Kota">
+  <rect width="64" height="64" rx="14" fill="#E6EFEA"/>
+  <!-- Awan kabut/polusi -->
+  <path d="M18 22C18 18.6863 20.6863 16 24 16C25.1 16 26.13 16.3 27.02 16.82C28.25 14.55 30.65 13 33.4 13C37.38 13 40.6 16.22 40.6 20.2C40.6 20.42 40.59 20.63 40.57 20.84C42.54 21.37 44 23.17 44 25.3C44 27.84 41.94 29.9 39.4 29.9H22.5C20.01 29.9 18 27.89 18 25.4V22Z" fill="#94A3B8" fill-opacity="0.45"/>
+  <!-- Partikel PM2.5 -->
+  <circle cx="48" cy="17" r="2.2" fill="#D97706"/>
+  <circle cx="53" cy="23" r="1.6" fill="#B91C1C"/>
+  <circle cx="13" cy="19" r="1.7" fill="#D97706"/>
+  <circle cx="46" cy="27" r="1.4" fill="#64748B"/>
+  <!-- Siluet gedung kota -->
+  <rect x="11" y="34" width="10" height="20" rx="1.5" fill="#0E2A22"/>
+  <rect x="23" y="26" width="12" height="28" rx="1.5" fill="#15803D"/>
+  <rect x="37" y="31" width="9" height="23" rx="1.5" fill="#0F766E"/>
+  <rect x="48" y="38" width="6" height="16" rx="1.5" fill="#0E2A22"/>
+  <!-- Jendela gedung -->
+  <rect x="14" y="38" width="2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="17" y="38" width="2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="14" y="43" width="2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="17" y="43" width="2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="26" y="30" width="2.2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="30" y="30" width="2.2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="26" y="35" width="2.2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="30" y="35" width="2.2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="26" y="40" width="2.2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="30" y="40" width="2.2" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="40" y="35" width="2.5" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <rect x="40" y="40" width="2.5" height="2.5" rx="0.5" fill="#E6EFEA"/>
+  <!-- Garis gelombang udara/polusi bawah -->
+  <path d="M9 54H55" stroke="#0E2A22" stroke-width="2" stroke-linecap="round"/>
+</svg>
+"""
+
 # ==============================================================================
 # 2. CUSTOM CSS — SLIM STICKY SIDEBAR, CLEAN BREATHING SPACE, SYMMETRIC BOXES
 # ==============================================================================
@@ -83,9 +117,9 @@ st.markdown(f"""
 
     /* Slim Sticky Sidebar */
     section[data-testid="stSidebar"] {{
-        width: 205px !important;
-        min-width: 205px !important;
-        max-width: 210px !important;
+        width: 215px !important;
+        min-width: 215px !important;
+        max-width: 220px !important;
         background-color: {FOREST_DARK} !important;
         border-right: 1px solid #1C4338;
     }}
@@ -147,12 +181,24 @@ st.markdown(f"""
     .page-header {{
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
-        padding-bottom: 14px;
+        gap: 14px;
+        padding-bottom: 16px;
         margin-bottom: 18px;
         border-bottom: 2px solid {BORDER_COL};
+    }}
+    .page-header-left {{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }}
+    .header-icon {{
+        flex-shrink: 0;
+        line-height: 0;
+        border-radius: 14px;
+        border: 1px solid {BORDER_COL};
+        box-shadow: 0 2px 8px rgba(14, 42, 34, 0.06);
     }}
     .page-title {{
         font-size: 1.75rem;
@@ -190,25 +236,11 @@ st.markdown(f"""
         flex-wrap: wrap;
         gap: 8px;
     }}
-    .sec-tag {{
-        display: inline-block;
-        background-color: {FOREST_DARK};
-        color: #FFFFFF;
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        padding: 3px 9px;
-        border-radius: 5px;
-        margin-right: 10px;
-        vertical-align: middle;
-    }}
     .sec-title {{
         font-size: 1.26rem;
         font-weight: 800;
         color: {FOREST_DARK};
-        display: inline;
-        vertical-align: middle;
+        margin: 0;
     }}
     .sec-desc {{
         font-size: 0.84rem;
@@ -339,6 +371,10 @@ def load_data():
     df = pd.read_csv("data/idn_air_quality_daily.csv", parse_dates=["date"])
     cities = pd.read_csv("data/cities.csv")
 
+    # Ganti semua kata "Java" menjadi "Jawa"
+    if "island" in df.columns:
+        df["island"] = df["island"].replace({"Java": "Jawa"})
+
     df["year"] = df["date"].dt.year
     df["month"] = df["date"].dt.month
     df["month_name"] = df["month"].map(MONTH_NAMES)
@@ -427,13 +463,10 @@ def style_big_chart(fig, height=480, show_legend=True, bottom_margin=50):
     return fig
 
 
-def section_header(anchor_id, tag, title, desc):
+def section_header(anchor_id, title, desc):
     st.markdown(f"""
     <div id="{anchor_id}" class="sec-anchor">
-        <div>
-            <span class="sec-tag">{tag}</span>
-            <h2 class="sec-title">{title}</h2>
-        </div>
+        <h2 class="sec-title">{title}</h2>
         <div class="sec-desc">{desc}</div>
     </div>
     """, unsafe_allow_html=True)
@@ -444,9 +477,12 @@ def section_header(anchor_id, tag, title, desc):
 # ==============================================================================
 st.markdown(f"""
 <div id="ringkasan" class="page-header">
-    <div>
-        <h1 class="page-title">Udara Kita — Analisis Risiko PM2.5 Indonesia</h1>
-        <p class="page-sub">Pemantauan PM2.5 harian pada 31 kota di Indonesia untuk peringatan dini dan evaluasi kualitas udara antar-periode.</p>
+    <div class="page-header-left">
+        <div class="header-icon">{CITY_POLLUTION_SVG}</div>
+        <div>
+            <h1 class="page-title">Udara Kita — Analisis Risiko PM2.5 Indonesia</h1>
+            <p class="page-sub">Pemantauan PM2.5 harian pada 31 kota di Indonesia untuk peringatan dini dan evaluasi kualitas udara antar-periode.</p>
+        </div>
     </div>
     <div class="coverage-badge">
         Dataset: {df['date'].min().strftime('%d %b %Y')} - {df['date'].max().strftime('%d %b %Y')} | 31 Kota
@@ -534,11 +570,11 @@ with st.sidebar:
     st.markdown('<div class="sb-tag">Navigasi Bagian</div>', unsafe_allow_html=True)
     st.markdown("""
     <a class="sb-link" href="#ringkasan">01. Ringkasan &amp; Filter</a>
-    <a class="sb-link" href="#peta-wilayah">02. Peta Sebaran (P5)</a>
-    <a class="sb-link" href="#perbandingan">03. Tahun vs Tahun</a>
-    <a class="sb-link" href="#jelajahi-data">04. Kota &amp; Pulau (P1, P2)</a>
-    <a class="sb-link" href="#pola-bulanan">05. Pola Bulanan &amp; EDA (P3)</a>
-    <a class="sb-link" href="#ekstrem-aqi">06. Ekstrem &amp; US AQI (P4, P6)</a>
+    <a class="sb-link" href="#peta-wilayah">02. Peta Sebaran</a>
+    <a class="sb-link" href="#perbandingan">03. Tren Lintasan Pertahun</a>
+    <a class="sb-link" href="#jelajahi-data">04. Kota &amp; Pulau</a>
+    <a class="sb-link" href="#pola-bulanan">05. Pola Musiman Bulanan</a>
+    <a class="sb-link" href="#ekstrem-aqi">06. Ekstrem &amp; US AQI</a>
     """, unsafe_allow_html=True)
 
     st.markdown('<div class="sb-tag">Filter Aktif</div>', unsafe_allow_html=True)
@@ -626,10 +662,10 @@ with k4:
     """, unsafe_allow_html=True)
 
 # ==============================================================================
-# 8. BAGIAN 2: PETA SEBARAN FULL-WIDTH BESAR (P5)
+# 8. BAGIAN 2: PETA SEBARAN FULL-WIDTH BESAR
 # ==============================================================================
 section_header(
-    "peta-wilayah", "P5",
+    "peta-wilayah",
     "Peta Sebaran Kualitas Udara Indonesia",
     scope_desc
 )
@@ -707,114 +743,72 @@ with st.container(border=True):
     st.plotly_chart(fig_map, use_container_width=True)
 
 # ==============================================================================
-# 9. BAGIAN 3: PERBANDINGAN TAHUN VS TAHUN / BULAN VS BULAN (FULL-WIDTH BESAR)
+# 9. BAGIAN 3: TREN LINTASAN PERTAHUN (SUMBU-X PER TAHUN)
 # ==============================================================================
 section_header(
-    "perbandingan", "YoY",
-    f"Perbandingan Langsung: {lbl_curr} vs {lbl_prev}",
-    "Agregasi perbandingan langsung antar-periode serta lintasan tren multi-tahun"
+    "perbandingan",
+    "Tren Lintasan Pertahun",
+    "Pergerakan lintasan median PM2.5 multi-tahun per kota (2022 - 2026)"
 )
 
 with st.container(border=True):
-    tab_yoy_bar, tab_yoy_trend = st.tabs([
-        f"Perbandingan per {'Pulau' if island_filter == 'Semua Pulau' else 'Kota'} ({lbl_curr} vs {lbl_prev})",
-        "Tren Lintasan Multi-Tahun (2022 - 2026)"
-    ])
+    if cmp_mode == "Bulan vs Bulan":
+        df_trend_src = base_df[base_df["month"] == month_sel]
+        tr_note = f"Menampilkan pergerakan khusus bulan {MONTH_NAMES[month_sel]} dari tahun ke tahun (2022-2026)."
+    else:
+        df_trend_src = base_df
+        tr_note = "Menampilkan lintasan median PM2.5 tahunan (2022 mulai Agustus dan 2026 hingga November bersifat parsial)."
 
-    with tab_yoy_bar:
-        grp_col = "island" if island_filter == "Semua Pulau" else "city"
-        grp_lbl = "Pulau" if grp_col == "island" else "Kota"
-        yoy_metric = st.radio(
-            "Metrik Perbandingan",
-            ["Median PM2.5 (µg/m³)", "Pelampauan WHO (%)"],
-            horizontal=True,
-            key="yoy_metric_radio"
+    st.markdown(f'<div class="card-sub">{tr_note}</div>', unsafe_allow_html=True)
+    top5_def = df_trend_src.groupby("city")["pm2_5_mean"].median().nlargest(5).index.tolist()
+    tr_cities = st.multiselect(
+        "Pilih Kota pada Tren Multi-Tahun (maksimal 6 kota):",
+        sorted(df_trend_src["city"].unique().tolist()),
+        default=top5_def,
+        max_selections=6
+    )
+
+    if tr_cities:
+        trend_df = (
+            df_trend_src[df_trend_src["city"].isin(tr_cities)]
+            .groupby(["year", "city"], as_index=False)["pm2_5_mean"]
+            .median()
+            .sort_values("year")
         )
+        trend_df["Tahun"] = trend_df["year"].astype(str)
+        year_order = [str(y) for y in sorted(trend_df["year"].unique())]
 
-        if "Median" in yoy_metric:
-            g_curr = df_curr.groupby(grp_col)["pm2_5_mean"].median()
-            g_prev = df_prev.groupby(grp_col)["pm2_5_mean"].median() if not df_prev.empty else pd.Series(dtype=float)
-            unit_yoy = "µg/m³"
-        else:
-            g_curr = df_curr.groupby(grp_col)["exceeds_who_pm25"].mean() * 100
-            g_prev = df_prev.groupby(grp_col)["exceeds_who_pm25"].mean() * 100 if not df_prev.empty else pd.Series(dtype=float)
-            unit_yoy = "%"
-
-        bar_df = pd.DataFrame({lbl_prev: g_prev, lbl_curr: g_curr}).dropna(how="all").sort_values(lbl_curr, ascending=True).reset_index()
-        bar_melt = bar_df.melt(id_vars=grp_col, var_name="Periode", value_name=yoy_metric)
-
-        fig_yoy = px.bar(
-            bar_melt,
-            y=grp_col, x=yoy_metric,
-            color="Periode", barmode="group", orientation="h",
-            color_discrete_map={lbl_prev: SLATE_STONE, lbl_curr: FOREST_MAIN},
-            labels={grp_col: ""}
+        fig_tr = px.line(
+            trend_df, x="Tahun", y="pm2_5_mean", color="city", markers=True,
+            color_discrete_sequence=[CRIMSON_VOLC, AMBER_EARTH, TEAL_DEEP, "#1D4ED8", FOREST_MAIN, "#7E22CE"],
+            labels={"pm2_5_mean": "Median PM2.5 (µg/m³)", "city": "Kota"}
         )
-        fig_yoy.update_traces(
-            texttemplate=f"%{{x:.1f}} {unit_yoy}",
-            textposition="outside",
-            textfont=dict(size=11.5),
-            cliponaxis=False
+        fig_tr.update_traces(
+            line=dict(width=3.5), marker=dict(size=9),
+            hovertemplate="<b>%{fullData.name}</b><br>Tahun: %{x}<br>Median: %{y:.1f} µg/m³<extra></extra>"
         )
-        max_b = float(bar_melt[yoy_metric].max()) if not bar_melt.empty else 20.0
-        if "Median" in yoy_metric:
-            fig_yoy.add_vline(
-                x=15, line_dash="dash", line_color=CRIMSON_VOLC, line_width=2,
-                annotation_text="Batas WHO (15 µg/m³)", annotation_position="top right",
-                annotation_font=dict(size=11.5, color=CRIMSON_VOLC)
-            )
-            fig_yoy.update_xaxes(range=[0, max_b * 1.24])
-        else:
-            fig_yoy.update_xaxes(range=[0, 118])
-
-        fig_yoy.update_layout(bargap=0.22, bargroupgap=0.08)
-        h_yoy = max(480, len(bar_df) * 58)
-        st.plotly_chart(style_big_chart(fig_yoy, height=min(h_yoy, 680), show_legend=True), use_container_width=True)
-
-    with tab_yoy_trend:
-        if cmp_mode == "Bulan vs Bulan":
-            df_trend_src = base_df[base_df["month"] == month_sel]
-            tr_note = f"Menampilkan pergerakan khusus bulan {MONTH_NAMES[month_sel]} dari tahun ke tahun (2022-2026)."
-        else:
-            df_trend_src = base_df
-            tr_note = "Menampilkan lintasan median PM2.5 tahunan (2022 mulai Agustus dan 2026 hingga November bersifat parsial)."
-
-        st.markdown(f'<div class="card-sub">{tr_note}</div>', unsafe_allow_html=True)
-        top5_def = df_trend_src.groupby("city")["pm2_5_mean"].median().nlargest(5).index.tolist()
-        tr_cities = st.multiselect(
-            "Pilih Kota pada Tren Multi-Tahun (maksimal 6 kota):",
-            sorted(df_trend_src["city"].unique().tolist()),
-            default=top5_def,
-            max_selections=6
+        fig_tr.add_hline(
+            y=15, line_dash="dash", line_color=CRIMSON_VOLC, line_width=1.8,
+            annotation_text="Batas WHO (15 µg/m³)", annotation_position="bottom right",
+            annotation_font=dict(size=11.5, color=CRIMSON_VOLC)
         )
-
-        if tr_cities:
-            trend_df = df_trend_src[df_trend_src["city"].isin(tr_cities)].groupby(["year", "city"], as_index=False)["pm2_5_mean"].median()
-            trend_df["Tahun"] = trend_df["year"].astype(str)
-
-            fig_tr = px.line(
-                trend_df, x="Tahun", y="pm2_5_mean", color="city", markers=True,
-                color_discrete_sequence=[CRIMSON_VOLC, AMBER_EARTH, TEAL_DEEP, "#1D4ED8", FOREST_MAIN, "#7E22CE"],
-                labels={"pm2_5_mean": "Median PM2.5 (µg/m³)", "city": "Kota"}
-            )
-            fig_tr.update_traces(
-                line=dict(width=3.5), marker=dict(size=9),
-                hovertemplate="<b>%{fullData.name}</b><br>Tahun: %{x}<br>Median: %{y:.1f} µg/m³<extra></extra>"
-            )
-            fig_tr.add_hline(
-                y=15, line_dash="dash", line_color=CRIMSON_VOLC, line_width=1.8,
-                annotation_text="Batas WHO (15 µg/m³)", annotation_position="bottom right",
-                annotation_font=dict(size=11.5, color=CRIMSON_VOLC)
-            )
-            st.plotly_chart(style_big_chart(fig_tr, height=480, show_legend=True), use_container_width=True)
+        fig_tr = style_big_chart(fig_tr, height=480, show_legend=True)
+        # Kunci sumbu-X agar rentangnya tepat per tahun tanpa angka desimal
+        fig_tr.update_xaxes(
+            type="category",
+            categoryorder="array",
+            categoryarray=year_order,
+            title="Tahun"
+        )
+        st.plotly_chart(fig_tr, use_container_width=True)
 
 # ==============================================================================
-# 10. BAGIAN 4: JELAJAHI DATA KOTA & PULAU (P1, P2 — TANPA KUADRAN, CHART BESAR)
+# 10. BAGIAN 4: JELAJAHI DATA KOTA & PULAU
 # ==============================================================================
 section_header(
-    "jelajahi-data", "P1 & P2",
+    "jelajahi-data",
     "Peringkat Kota & Perbandingan Antarpulau",
-    f"Eksplorasi peringkat 31 kota, komparasi 7 pulau, duel harian antar-kota, dan tabel data ({lbl_curr})"
+    f"Eksplorasi peringkat 31 kota, komparasi 7 pulau, dan tabel data ({lbl_curr})"
 )
 
 p1_curr = df_curr.groupby(["city", "province", "island"], as_index=False).agg(
@@ -837,14 +831,13 @@ else:
     p1_curr["selisih_pm25"] = np.nan
 
 with st.container(border=True):
-    tab_p1, tab_p2, tab_duel, tab_tbl = st.tabs([
-        "Peringkat Kota (P1)",
-        "Perbandingan Antarpulau (P2)",
-        "Duel Head-to-Head Kota",
+    tab_p1, tab_p2, tab_tbl = st.tabs([
+        "Peringkat Kota",
+        "Perbandingan Antarpulau",
         "Tabel Lengkap & Unduh CSV"
     ])
 
-    # --- TAB P1: PERINGKAT KOTA FULL-WIDTH BESAR (TANPA KUADRAN) ---
+    # --- TAB PERINGKAT KOTA ---
     with tab_p1:
         p1_c1, p1_c2 = st.columns([1.2, 1.2])
         with p1_c1:
@@ -906,11 +899,11 @@ with st.container(border=True):
 
         st.markdown(f"""
         <div class="note-strip">
-            <strong>Ringkasan P1 ({lbl_curr}):</strong> Kota dengan median tertinggi adalah <strong>{p1_curr.iloc[0]['city']} ({p1_curr.iloc[0]['median_pm25']:.1f} µg/m³; {p1_curr.iloc[0]['who_pct']:.1f}% hari lewat WHO)</strong>, sedangkan yang terbersih adalah <strong>{p1_curr.iloc[-1]['city']} ({p1_curr.iloc[-1]['median_pm25']:.1f} µg/m³; {p1_curr.iloc[-1]['who_pct']:.1f}% hari lewat WHO)</strong>.
+            <strong>Ringkasan Peringkat Kota ({lbl_curr}):</strong> Kota dengan median tertinggi adalah <strong>{p1_curr.iloc[0]['city']} ({p1_curr.iloc[0]['median_pm25']:.1f} µg/m³; {p1_curr.iloc[0]['who_pct']:.1f}% hari lewat WHO)</strong>, sedangkan yang terbersih adalah <strong>{p1_curr.iloc[-1]['city']} ({p1_curr.iloc[-1]['median_pm25']:.1f} µg/m³; {p1_curr.iloc[-1]['who_pct']:.1f}% hari lewat WHO)</strong>.
         </div>
         """, unsafe_allow_html=True)
 
-    # --- TAB P2: PERBANDINGAN ANTARPULAU FULL-WIDTH BESAR ---
+    # --- TAB PERBANDINGAN ANTARPULAU ---
     with tab_p2:
         p2_metric = st.radio(
             "Metrik Perbandingan Antarpulau",
@@ -977,54 +970,9 @@ with st.container(border=True):
 
         st.markdown("""
         <div class="note-strip">
-            <strong>Ringkasan P2:</strong> Pulau Jawa secara konsisten memiliki median PM2.5 dan tingkat pelampauan WHO tertinggi (lebih dari dua kali lipat Sumatra). Kualitas udara semakin membaik menuju kawasan timur Indonesia (Maluku dan Papua).
+            <strong>Ringkasan Antarpulau:</strong> Pulau Jawa secara konsisten memiliki median PM2.5 dan tingkat pelampauan WHO tertinggi (lebih dari dua kali lipat Sumatra). Kualitas udara semakin membaik menuju kawasan timur Indonesia (Maluku dan Papua).
         </div>
         """, unsafe_allow_html=True)
-
-    # --- TAB DUEL HEAD-TO-HEAD KOTA ---
-    with tab_duel:
-        default_duel = [c for c in ["Jakarta", "Bandung", "Palangka Raya", "Sorong"] if c in p1_curr["city"].values]
-        if len(default_duel) < 2:
-            default_duel = p1_curr["city"].head(3).tolist()
-        duel_cities = st.multiselect(
-            "Pilih 2 hingga 5 Kota untuk Dibandingkan Harian:",
-            p1_curr["city"].tolist(),
-            default=default_duel,
-            max_selections=5
-        )
-
-        if duel_cities:
-            duel_df = df_curr[df_curr["city"].isin(duel_cities)]
-            fig_duel = px.line(
-                duel_df, x="date", y="pm2_5_mean", color="city",
-                color_discrete_sequence=[CRIMSON_VOLC, AMBER_EARTH, TEAL_DEEP, "#1D4ED8", FOREST_MAIN],
-                labels={"date": "Tanggal", "pm2_5_mean": "PM2.5 Harian (µg/m³)", "city": "Kota"}
-            )
-            fig_duel.update_traces(
-                line=dict(width=2.5),
-                hovertemplate="<b>%{fullData.name}</b><br>Tanggal: %{x|%d %b %Y}<br>PM2.5: %{y:.1f} µg/m³<extra></extra>"
-            )
-            fig_duel.add_hline(
-                y=15, line_dash="dash", line_color=FOREST_DARK, line_width=1.6,
-                annotation_text="Batas WHO (15 µg/m³)", annotation_position="top right"
-            )
-            st.plotly_chart(style_big_chart(fig_duel, height=460, show_legend=True), use_container_width=True)
-
-            d_cols = st.columns(len(duel_cities), gap="medium")
-            for idx, cname in enumerate(duel_cities):
-                rc = p1_curr[p1_curr["city"] == cname].iloc[0]
-                cls_d = "crimson" if rc["median_pm25"] > 35 else ("amber" if rc["median_pm25"] > 15 else "")
-                with d_cols[idx]:
-                    st.markdown(f"""
-                    <div class="kpi-card {cls_d}">
-                        <div class="kpi-label">{cname} ({rc['island']})</div>
-                        <div class="kpi-value">{rc['median_pm25']:.1f} <span class="kpi-unit">µg/m³</span></div>
-                        <div class="kpi-foot">
-                            Lewat WHO: <strong>{rc['who_pct']:.1f}%</strong><br>
-                            Puncak Harian: <strong>{rc['max_pm25']:.1f} µg/m³</strong>
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
 
     # --- TAB TABEL LENGKAP ---
     with tab_tbl:
@@ -1047,133 +995,88 @@ with st.container(border=True):
         )
 
 # ==============================================================================
-# 11. BAGIAN 5: POLA BULANAN & DISTRIBUSI EDA (P3 — NO HEATMAP, BIG CHARTS)
+# 11. BAGIAN 5: POLA MUSIMAN BULANAN
 # ==============================================================================
 section_header(
-    "pola-bulanan", "P3 & EDA",
-    "Pola Musiman Bulanan & Distribusi Data",
-    "Identifikasi bulan puncak risiko per pulau serta sebaran distribusi harian (skala log)"
+    "pola-bulanan",
+    "Pola Musiman Bulanan",
+    "Identifikasi bulan puncak risiko PM2.5 per pulau sepanjang tahun"
 )
 
 with st.container(border=True):
-    tab_p3, tab_hist, tab_box = st.tabs([
-        "Pola Bulanan per Pulau (P3)",
-        f"Histogram Distribusi ({lbl_curr})",
-        f"Boxplot Skala Log per Pulau ({lbl_curr})"
-    ])
-
-    with tab_p3:
-        p3_c1, p3_c2 = st.columns([1.3, 1.7], gap="medium")
-        with p3_c1:
-            p3_mode = st.radio(
-                "Cakupan Pola Bulanan",
-                ["Semua Tahun (2022-2026)", f"Khusus Tahun {year_curr}", f"Bandingkan {year_curr} vs {year_prev} ({island_filter})"],
-                horizontal=False
-            )
-        with p3_c2:
-            hl_islands = st.multiselect(
-                "Sorot Pulau (Garis Tebal Bold):",
-                ISLANDS_AVAIL,
-                default=["Java", "Sumatra", "Kalimantan"]
-            )
-
-        fig_p3 = go.Figure()
-        if p3_mode.startswith("Bandingkan"):
-            d_yc = base_df[base_df["year"] == year_curr].groupby("month", as_index=False)["pm2_5_mean"].median()
-            d_yp = base_df[base_df["year"] == year_prev].groupby("month", as_index=False)["pm2_5_mean"].median()
-            d_yc["Bulan"] = d_yc["month"].map(MONTH_SHORT)
-            d_yp["Bulan"] = d_yp["month"].map(MONTH_SHORT)
-
-            fig_p3.add_trace(go.Scatter(
-                x=d_yp["Bulan"], y=d_yp["pm2_5_mean"], mode="lines+markers",
-                name=f"Tahun {year_prev}", line=dict(color=SLATE_STONE, width=2.8, dash="dash"), marker=dict(size=8),
-                hovertemplate=f"<b>{year_prev}</b><br>Bulan: %{{x}}<br>Median: %{{y:.1f}} µg/m³<extra></extra>"
-            ))
-            fig_p3.add_trace(go.Scatter(
-                x=d_yc["Bulan"], y=d_yc["pm2_5_mean"], mode="lines+markers",
-                name=f"Tahun {year_curr}", line=dict(color=FOREST_MAIN, width=4.0), marker=dict(size=9),
-                hovertemplate=f"<b>{year_curr}</b><br>Bulan: %{{x}}<br>Median: %{{y:.1f}} µg/m³<extra></extra>"
-            ))
-        else:
-            src_p3 = df if p3_mode.startswith("Semua") else df[df["year"] == year_curr]
-            p3_agg = src_p3.groupby(["month", "island"], as_index=False)["pm2_5_mean"].median()
-            p3_agg["Bulan"] = p3_agg["month"].map(MONTH_SHORT)
-            for isl in ISLANDS_AVAIL:
-                sub = p3_agg[p3_agg["island"] == isl].sort_values("month")
-                is_hl = isl in hl_islands
-                fig_p3.add_trace(go.Scatter(
-                    x=sub["Bulan"], y=sub["pm2_5_mean"], mode="lines+markers",
-                    name=isl,
-                    line=dict(color=ISLAND_COLORS[isl], width=3.8 if is_hl else 1.5, dash="solid" if is_hl else "dot"),
-                    marker=dict(size=8 if is_hl else 5),
-                    opacity=1.0 if is_hl else 0.4,
-                    hovertemplate=f"<b>{isl}</b><br>Bulan: %{{x}}<br>Median: %{{y:.1f}} µg/m³<extra></extra>"
-                ))
-
-        fig_p3.add_hline(
-            y=15, line_dash="dash", line_color=FOREST_DARK, line_width=1.6,
-            annotation_text="Batas WHO (15 µg/m³)", annotation_position="bottom right"
+    p3_c1, p3_c2 = st.columns([1.2, 1.8], gap="medium")
+    with p3_c1:
+        p3_mode = st.radio(
+            "Cakupan Pola Bulanan",
+            ["Semua Tahun (2022-2026)", f"Khusus Tahun {year_curr}"],
+            horizontal=True
         )
-        fig_p3.update_xaxes(title="Bulan")
-        fig_p3.update_yaxes(title="Median PM2.5 (µg/m³)")
-        st.plotly_chart(style_big_chart(fig_p3, height=500, show_legend=True), use_container_width=True)
-
-        st.markdown("""
-        <div class="note-strip">
-            <strong>Ringkasan P3:</strong> Secara nasional, polusi memuncak pada September-Oktober (puncak Oktober). Khusus Pulau Jawa, pola risikonya bersifat ganda: polusi sudah melonjak tinggi pada April-Juni (puncak Juni sekitar 41,2 µg/m³) lalu kembali naik pada Oktober.
-        </div>
-        """, unsafe_allow_html=True)
-
-    with tab_hist:
-        st.markdown(f'<div class="card-sub">Distribusi PM2.5 harian ({lbl_curr}) menjulur ke kanan (right-skewed), sehingga median jauh lebih representatif dibanding rata-rata.</div>', unsafe_allow_html=True)
-        df_hist = df_curr[df_curr["pm2_5_mean"] <= 200]
-        fig_hist = px.histogram(
-            df_hist, x="pm2_5_mean", nbins=45, color_discrete_sequence=[TEAL_DEEP],
-            labels={"pm2_5_mean": "PM2.5 Rata-rata Harian (µg/m³, tampilan <=200)", "count": "Jumlah Hari-Kota"}
+    with p3_c2:
+        default_hl = [i for i in ["Jawa", "Sumatra", "Kalimantan"] if i in ISLANDS_AVAIL]
+        hl_islands = st.multiselect(
+            "Sorot Pulau (Garis Tebal Bold):",
+            ISLANDS_AVAIL,
+            default=default_hl
         )
-        med_v = df_curr["pm2_5_mean"].median()
-        mean_v = df_curr["pm2_5_mean"].mean()
-        fig_hist.add_vline(x=med_v, line_color=AMBER_EARTH, line_width=3, annotation_text=f"Median: {med_v:.1f} µg/m³", annotation_position="top right")
-        fig_hist.add_vline(x=mean_v, line_color=CRIMSON_VOLC, line_dash="dash", line_width=2.5, annotation_text=f"Mean: {mean_v:.1f} µg/m³", annotation_position="bottom right")
-        fig_hist.update_yaxes(title="Jumlah Observasi (hari-kota)")
-        st.plotly_chart(style_big_chart(fig_hist, height=480, show_legend=False), use_container_width=True)
 
-    with tab_box:
-        st.markdown(f'<div class="card-sub">Perbandingan sebaran PM2.5 antarpulau dalam skala logaritmik ({lbl_curr}). Ekor panjang Kalimantan berasal dari episode ekstrem akut.</div>', unsafe_allow_html=True)
-        isl_ord = df_curr.groupby("island")["pm2_5_mean"].median().sort_values(ascending=False).index.tolist()
-        fig_box = px.box(
-            df_curr, x="pm2_5_mean", y="island", log_x=True,
-            color="island", color_discrete_map=ISLAND_COLORS,
-            category_orders={"island": isl_ord},
-            labels={"pm2_5_mean": "PM2.5 Harian (µg/m³, Skala Log)", "island": ""}
-        )
-        fig_box.add_vline(x=15, line_dash="dash", line_color=FOREST_DARK, line_width=1.6, annotation_text="WHO 15 µg/m³", annotation_position="top right")
-        st.plotly_chart(style_big_chart(fig_box, height=480, show_legend=False), use_container_width=True)
+    fig_p3 = go.Figure()
+    src_p3 = df if p3_mode.startswith("Semua") else df[df["year"] == year_curr]
+    p3_agg = src_p3.groupby(["month", "island"], as_index=False)["pm2_5_mean"].median()
+    p3_agg["Bulan"] = p3_agg["month"].map(MONTH_SHORT)
+
+    for isl in ISLANDS_AVAIL:
+        sub = p3_agg[p3_agg["island"] == isl].sort_values("month")
+        is_hl = isl in hl_islands
+        fig_p3.add_trace(go.Scatter(
+            x=sub["Bulan"], y=sub["pm2_5_mean"], mode="lines+markers",
+            name=isl,
+            line=dict(color=ISLAND_COLORS.get(isl, SLATE_STONE), width=3.8 if is_hl else 1.5, dash="solid" if is_hl else "dot"),
+            marker=dict(size=8 if is_hl else 5),
+            opacity=1.0 if is_hl else 0.4,
+            hovertemplate=f"<b>{isl}</b><br>Bulan: %{{x}}<br>Median: %{{y:.1f}} µg/m³<extra></extra>"
+        ))
+
+    fig_p3.add_hline(
+        y=15, line_dash="dash", line_color=FOREST_DARK, line_width=1.6,
+        annotation_text="Batas WHO (15 µg/m³)", annotation_position="bottom right"
+    )
+    fig_p3 = style_big_chart(fig_p3, height=500, show_legend=True)
+    fig_p3.update_xaxes(
+        type="category",
+        categoryorder="array",
+        categoryarray=[MONTH_SHORT[m] for m in range(1, 13)],
+        title="Bulan"
+    )
+    fig_p3.update_yaxes(title="Median PM2.5 (µg/m³)")
+    st.plotly_chart(fig_p3, use_container_width=True)
+
+    st.markdown("""
+    <div class="note-strip">
+        <strong>Ringkasan Pola Musiman:</strong> Secara nasional, polusi memuncak pada September-Oktober (puncak Oktober). Khusus Pulau Jawa, pola risikonya bersifat ganda: polusi sudah melonjak tinggi pada April-Juni (puncak Juni sekitar 41,2 µg/m³) lalu kembali naik pada Oktober.
+    </div>
+    """, unsafe_allow_html=True)
 
 # ==============================================================================
-# 12. BAGIAN 6: EPISODE EKSTREM & DISTRIBUSI US AQI (P4, P6 — NO CORR HEATMAP)
+# 12. BAGIAN 6: EPISODE EKSTREM & DISTRIBUSI US AQI (BATAS TETAP WHO 15 µg/m³)
 # ==============================================================================
 section_header(
-    "ekstrem-aqi", "P4 & P6",
+    "ekstrem-aqi",
     "Eksplorasi Episode Ekstrem, Sensitivitas & Kategori US AQI",
-    "Deteksi lonjakan ekstrem di seluruh kota Indonesia, uji sensitivitas Palangka Raya, dan distribusi US AQI"
+    "Deteksi pelampauan batas WHO di seluruh kota Indonesia, uji sensitivitas Palangka Raya, dan distribusi US AQI"
 )
 
+WHO_LIMIT = 15
+
 with st.container(border=True):
-    ex1, ex2, ex3 = st.columns([1.3, 1.1, 1.4], gap="medium")
+    ex1, ex2 = st.columns([1.2, 1.6], gap="medium")
     with ex1:
-        thresh_val = st.select_slider(
-            "Ambang Batas Hari Ekstrem (µg/m³)",
-            options=[50, 75, 100, 150, 250, 500],
-            value=100
-        )
-    with ex2:
         ep_scope = st.radio(
             "Cakupan Deteksi Ekstrem",
-            ["Seluruh Dataset (2022-2026)", f"Periode Aktif ({lbl_curr})"]
+            ["Seluruh Dataset (2022-2026)", f"Periode Aktif ({lbl_curr})"],
+            horizontal=True
         )
-    with ex3:
-        st.markdown("<div style='height:22px;'></div>", unsafe_allow_html=True)
+    with ex2:
+        st.markdown("<div style='height:24px;'></div>", unsafe_allow_html=True)
         exclude_pr = st.toggle(
             "Uji Sensitivitas: Keluarkan Episode Palangka Raya (Agt-Okt 2026)",
             value=False
@@ -1182,14 +1085,14 @@ with st.container(border=True):
     df_ep_base = df.copy() if ep_scope.startswith("Seluruh") else df_curr.copy()
     is_pr_ep = (df_ep_base["city"] == "Palangka Raya") & (df_ep_base["date"] >= "2026-08-01") & (df_ep_base["date"] <= "2026-10-31")
     df_ep_sens = df_ep_base[~is_pr_ep] if exclude_pr else df_ep_base
-    extreme_rows = df_ep_sens[df_ep_sens["pm2_5_mean"] > thresh_val]
+    extreme_rows = df_ep_sens[df_ep_sens["pm2_5_mean"] > WHO_LIMIT]
 
     # 3 Kartu KPI Ekstrem Simetris
     ek1, ek2, ek3 = st.columns(3, gap="medium")
     with ek1:
         st.markdown(f"""
         <div class="kpi-card crimson">
-            <div class="kpi-label">Total Hari Ekstrem (&gt;{thresh_val} µg/m³)</div>
+            <div class="kpi-label">Total Hari Lewat Batas WHO (&gt;{WHO_LIMIT} µg/m³)</div>
             <div class="kpi-value">{len(extreme_rows):,} <span class="kpi-unit">hari-kota</span></div>
             <div class="kpi-foot">Tersebar pada <strong>{extreme_rows['city'].nunique()} kota</strong> di rentang terpilih</div>
         </div>
@@ -1220,11 +1123,9 @@ with st.container(border=True):
 
     st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
-    tab_ex_bar, tab_ex_tl, tab_aqi, tab_top15 = st.tabs([
-        f"Frekuensi Kota Ekstrem (>{thresh_val} µg/m³)",
-        "Timeline Harian Episode Polusi",
-        f"Distribusi Kategori US AQI ({lbl_curr})",
-        "Top 15 Rekor Hari Tertinggi"
+    tab_ex_bar, tab_aqi = st.tabs([
+        f"Frekuensi Kota Melewati Batas WHO (>{WHO_LIMIT} µg/m³)",
+        f"Distribusi Kategori US AQI ({lbl_curr})"
     ])
 
     with tab_ex_bar:
@@ -1234,45 +1135,13 @@ with st.container(border=True):
             fig_ex = px.bar(
                 ex_city, x="Jumlah Hari", y="city", orientation="h",
                 color="island", color_discrete_map=ISLAND_COLORS,
-                labels={"Jumlah Hari": f"Frekuensi Hari Melewati {thresh_val} µg/m³ (hari)", "city": "", "island": "Pulau"}
+                labels={"Jumlah Hari": f"Frekuensi Hari Melewati Batas WHO (>{WHO_LIMIT} µg/m³)", "city": "", "island": "Pulau"}
             )
             fig_ex.update_traces(texttemplate="%{x} hari", textposition="outside", textfont=dict(size=11.5), cliponaxis=False)
             fig_ex.update_xaxes(range=[0, float(ex_city["Jumlah Hari"].max()) * 1.22])
             st.plotly_chart(style_big_chart(fig_ex, height=480, show_legend=True), use_container_width=True)
         else:
-            st.info(f"Tidak ada observasi di atas {thresh_val} µg/m³ pada rentang terpilih.")
-
-    with tab_ex_tl:
-        tl1, tl2 = st.columns([2.5, 1.0])
-        with tl1:
-            ep_cities_sel = st.multiselect(
-                "Pilih Kota untuk Eksplorasi Timeline Harian:",
-                CITIES_AVAIL,
-                default=["Palangka Raya", "Jakarta", "Bandung", "Pontianak", "Surabaya"]
-            )
-        with tl2:
-            st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-            use_log_y = st.checkbox("Gunakan Skala Logaritmik", value=True)
-
-        df_tl = df_ep_sens[df_ep_sens["city"].isin(ep_cities_sel)]
-        if ep_scope.startswith("Seluruh"):
-            df_tl = df_tl[df_tl["year"] == year_curr]
-
-        if not df_tl.empty:
-            fig_tl = px.line(
-                df_tl, x="date", y="pm2_5_mean", color="city", log_y=use_log_y,
-                color_discrete_sequence=[CRIMSON_VOLC, FOREST_MAIN, AMBER_EARTH, "#1D4ED8", TEAL_DEEP, "#7E22CE"],
-                labels={"date": "Tanggal", "pm2_5_mean": "PM2.5 Harian (µg/m³)", "city": "Kota"}
-            )
-            fig_tl.update_traces(
-                line=dict(width=2.5),
-                hovertemplate="<b>%{fullData.name}</b><br>Tanggal: %{x|%d %b %Y}<br>PM2.5: %{y:.1f} µg/m³<extra></extra>"
-            )
-            fig_tl.add_hline(
-                y=15, line_dash="dash", line_color=FOREST_DARK, line_width=1.6,
-                annotation_text="Batas WHO (15 µg/m³)", annotation_position="bottom right"
-            )
-            st.plotly_chart(style_big_chart(fig_tl, height=480, show_legend=True), use_container_width=True)
+            st.info(f"Tidak ada observasi di atas batas WHO ({WHO_LIMIT} µg/m³) pada rentang terpilih.")
 
     with tab_aqi:
         aqi_counts = df_curr["aqi_category"].value_counts().reindex(AQI_ORDER).dropna().reset_index()
@@ -1296,9 +1165,3 @@ with st.container(border=True):
         fig_aqi.update_xaxes(range=[0, max(max_a * 1.32, 15)])
         fig_aqi.update_yaxes(autorange="reversed")
         st.plotly_chart(style_big_chart(fig_aqi, height=460, show_legend=False), use_container_width=True)
-
-    with tab_top15:
-        top15 = df_ep_sens.nlargest(15, "pm2_5_mean")[["date", "city", "island", "pm2_5_mean", "pm2_5_max", "us_aqi_mean"]].copy()
-        top15["date"] = top15["date"].dt.strftime("%d %b %Y")
-        top15.columns = ["Tanggal", "Kota", "Pulau", "PM2.5 Harian (µg/m³)", "PM2.5 Puncak Jam (µg/m³)", "US AQI (poin)"]
-        st.dataframe(top15.round(1), use_container_width=True, hide_index=True, height=460)
